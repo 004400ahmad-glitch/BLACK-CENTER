@@ -1,32 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLACK CENTER</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0d0d0d;
-      color: #f5c542;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      text-align: center;
-    }
-    .card {
-      padding: 2rem;
-      border: 1px solid #f5c54255;
-      border-radius: 16px;
-      background: #161616;
-    }
-  </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11100d"><title>BLACK CENTER</title>
+<style>
+:root{--bg:#0b0b0a;--panel:#171510;--gold:#e0b75e;--muted:#c0b393;--line:#5b4725;--white:#fff8e9;--green:#9bd59d;--red:#f29b91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#3a2a12,#11100d 45%,#080808);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+header{padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#100e0b}
+h1{color:var(--gold);margin:0;font-size:27px;letter-spacing:1px}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:900px;margin:auto;padding:20px 14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+h2{font-size:19px;color:var(--gold);margin:0 0 14px}.muted{color:var(--muted);font-size:13px;line-height:1.7}
+input,button{font:inherit}input{width:100%;padding:13px;margin:7px 0 13px;border-radius:10px;border:1px solid var(--line);background:#090908;color:white}
+button{border:1px solid var(--gold);background:linear-gradient(135deg,#f0d48a,#b9842e);color:#171108;font-weight:bold;border-radius:10px;padding:12px 16px;cursor:pointer}
+.secondary{background:#17140f;color:var(--gold)}.danger{background:#321a17;color:#ffd2c9;border-color:#75413a}
+.full{width:100%}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}
+.status{padding:9px 12px;border:1px solid var(--line);border-radius:20px;color:var(--gold);font-size:12px}
+.item{padding:12px;border:1px solid #49391e;border-radius:10px;margin:8px 0;background:#0d0c0a}
+.item strong{color:var(--gold)}.item small{display:block;color:var(--muted);margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#0e0d0b;border:1px solid var(--line);border-radius:12px;padding:13px}.stat b{display:block;color:var(--gold);font-size:24px;margin-top:6px}
+.notice{color:var(--muted);font-size:13px;margin-top:10px}.error{color:var(--red)}.success{color:var(--green)}
+@media(max-width:550px){.stats{grid-template-columns:1fr 1fr}h1{font-size:22px}}
+</style></head>
 <body>
-  <div class="card">
-    <h1>BLACK CENTER</h1>
-    <p>تم تشغيل الواجهة بنجاح على Cloudflare Pages</p>
-  </div>
-</body>
-</html>
+<header><div><h1>♛ BLACK CENTER</h1><p>نظام تسجيل الزبائن وإدارة الحلاق</p></div><span class="status" id="connection">جارٍ الاتصال...</span></header>
+<main>
+<section class="card" id="public">
+<h2>تسجيل زبون جديد</h2><p class="muted">سجّل اسمك ورقم هاتفك لإضافتك إلى قائمة الصالون.</p>
+<label>الاسم</label><input id="name" autocomplete="name" placeholder="اسمك الكامل">
+<label>رقم الهاتف</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف">
+<button class="full" id="register">تسجيل</button><div id="registerMsg" class="notice" role="status"></div>
+</section>
+<section class="card">
+<h2>دخول الحلاق</h2><div id="loginBox"><label>رمز الحلاق</label><input id="pin" type="password" placeholder="رمز الحلاق"><button id="login">دخول لوحة الحلاق</button><div id="loginMsg" class="notice"></div></div>
+<div id="admin" class="hidden">
+<div class="row" style="justify-content:space-between"><h2>لوحة الحلاق</h2><button class="secondary" id="logout">خروج</button></div>
+<div class="stats"><div class="stat">إجمالي الزبائن<b id="total">0</b></div><div class="stat">الحلاقات<b id="visits">0</b></div><div class="stat">في الدور<b id="waiting">0</b></div></div>
+<h2 style="margin-top:20px">الزبائن المسجلون</h2><div id="customers"><p class="muted">لا يوجد زبائن بعد.</p></div>
+</div></section>
+<p class="notice">تُحفظ التسجيلات في قاعدة بيانات الصالون المشتركة عند اكتمال إعداد Cloudflare.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,opts={}){const r=await fetch('/api/'+path,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||'تعذر تنفيذ الطلب');return d}
+async function health(){try{await api('health');$('connection').textContent='متصل بالسحابة';$('connection').className='status success'}catch{$('connection').textContent='قاعدة البيانات غير مربوطة';$('connection').className='status error'}}
+$('register').onclick=async()=>{let name=$('name').value.trim(),phone=$('phone').value.trim();$('registerMsg').textContent='';if(!name||!phone){$('registerMsg').textContent='أدخل الاسم ورقم الهاتف';return}try{await api('customers',{method:'POST',body:JSON.stringify({name,phone})});$('registerMsg').textContent='تم تسجيلك بنجاح';$('registerMsg').className='notice success';$('name').value='';$('phone').value=''}catch(e){$('registerMsg').textContent=e.message;$('registerMsg').className='notice error'}};
+async function refresh(){try{let d=await api('data');$('total').textContent=d.customers.length;$('visits').textContent=d.customers.reduce((n,c)=>n+(c.visits||0),0);$('waiting').textContent=d.queue.length;$('customers').innerHTML=d.customers.length?d.customers.map(c=>`<div class="item"><strong>${safe(c.name)}</strong><small>${safe(c.phone)} · ${c.visits||0} حلاقة</small></div>`).join(''):'<p class="muted">لا يوجد زبائن بعد.</p>'}catch(e){$('loginMsg').textContent=e.message}}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('login').onclick=async()=>{try{await api('login',{method:'POST',body:JSON.stringify({pin:$('pin').value})});$('loginBox').classList.add('hidden');$('admin').classList.remove('hidden');await refresh();window.refreshTimer=setInterval(refresh,4000)}catch(e){$('loginMsg').textContent=e.message}};
+$('logout').onclick=async()=>{try{await api('logout',{method:'POST',body:'{}'})}catch{}clearInterval(window.refreshTimer);$('admin').classList.add('hidden');$('loginBox').classList.remove('hidden')};
+health();
+</script></body></html>
